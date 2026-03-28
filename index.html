@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SupplierHub — 供應商入口系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0f1623;
+  --navy2: #1a2235;
+  --navy3: #232f45;
+  --navy4: #2e3d56;
+  --accent: #3b82f6;
+  --accent2: #60a5fa;
+  --teal: #14b8a6;
+  --teal2: #2dd4bf;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --green: #22c55e;
+  --text1: #f0f4ff;
+  --text2: #8fa3c8;
+  --text3: #4d637f;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --card: rgba(255,255,255,0.04);
+  --card2: rgba(255,255,255,0.07);
+  --radius: 10px;
+  --radius2: 6px;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--navy);color:var(--text1);min-height:100vh;font-size:14px;line-height:1.5;}
+.shell{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:220px;flex-shrink:0;background:var(--navy2);border-right:1px solid var(--border);display:flex;flex-direction:column;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:var(--navy2);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.content{flex:1;overflow-y:auto;padding:24px;}
+.logo{padding:20px 20px 16px;border-bottom:1px solid var(--border);}
+.logo-mark{font-size:15px;font-weight:500;color:var(--text1);}
+.logo-mark span{color:var(--accent2);}
+.role-badge{margin-top:6px;display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);background:var(--card2);border:1px solid var(--border2);border-radius:20px;padding:2px 8px;}
+.role-dot{width:6px;height:6px;border-radius:50%;}
+.nav{flex:1;padding:12px 0;overflow-y:auto;}
+.nav-section{font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding:8px 20px 4px;margin-top:8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 20px;cursor:pointer;color:var(--text2);font-size:13px;border-left:2px solid transparent;transition:all .15s;}
+.nav-item:hover{color:var(--text1);background:var(--card);}
+.nav-item.active{color:var(--text1);background:rgba(59,130,246,.1);border-left-color:var(--accent2);}
+.nav-icon{width:16px;height:16px;opacity:.7;flex-shrink:0;}
+.nav-item.active .nav-icon{opacity:1;}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:1px 6px;border-radius:20px;font-weight:500;}
+.nav-badge.amber{background:var(--amber);color:#1a0a00;}
+.sidebar-user{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;}
+.user-name{font-size:12px;color:var(--text1);}
+.user-sub{font-size:11px;color:var(--text3);}
+.page-title{font-size:15px;font-weight:500;color:var(--text1);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius2);font-size:13px;font-family:var(--font);cursor:pointer;border:none;transition:all .15s;font-weight:400;}
+.btn-ghost{background:var(--card2);color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{color:var(--text1);background:var(--navy4);}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#2563eb;}
+.btn-teal{background:rgba(20,184,166,.15);color:var(--teal2);border:1px solid rgba(20,184,166,.25);}
+.btn-teal:hover{background:rgba(20,184,166,.25);}
+.btn-sm{padding:4px 10px;font-size:12px;}
+.btn-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.25);}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:13px;font-weight:500;color:var(--text1);}
+.card-body{padding:16px 18px;}
+.stats-grid{display:grid;gap:14px;margin-bottom:20px;}
+.stats-4{grid-template-columns:repeat(4,1fr);}
+.stats-3{grid-template-columns:repeat(3,1fr);}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+.stat-label{font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;}
+.stat-value{font-size:26px;font-weight:300;color:var(--text1);line-height:1;}
+.stat-sub{font-size:11px;margin-top:6px;}
+.up{color:var(--teal2);}
+.down{color:#f87171;}
+.muted{color:var(--text3);}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--card2);color:var(--text1);}
+.td-primary{color:var(--text1);font-weight:400;}
+.mono{font-family:var(--mono);font-size:12px;color:var(--accent2);}
+.badge{display:inline-flex;align-items:center;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap;}
+.badge-pending{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.25);}
+.badge-active{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.25);}
+.badge-review{background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.25);}
+.badge-shipped{background:rgba(20,184,166,.15);color:var(--teal2);border:1px solid rgba(20,184,166,.25);}
+.badge-cancelled{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.2);}
+.badge-draft{background:var(--card2);color:var(--text3);border:1px solid var(--border2);}
+.form-grid{display:grid;gap:16px;}
+.form-2col{grid-template-columns:1fr 1fr;}
+.form-3col{grid-template-columns:1fr 1fr 1fr;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;}
+.form-group input,.form-group select,.form-group textarea{background:var(--navy3);border:1px solid var(--border2);border-radius:var(--radius2);color:var(--text1);font-family:var(--font);font-size:13px;padding:8px 12px;outline:none;transition:border-color .15s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);}
+.form-group input[readonly]{color:var(--accent2);font-family:var(--mono);font-size:12px;}
+.form-group select option{background:var(--navy3);}
+.form-group textarea{resize:vertical;min-height:80px;}
+.search-row{display:flex;gap:10px;margin-bottom:16px;align-items:center;}
+.search-input{flex:1;background:var(--navy3);border:1px solid var(--border2);border-radius:var(--radius2);color:var(--text1);font-family:var(--font);font-size:13px;padding:7px 12px;outline:none;}
+.search-input:focus{border-color:var(--accent);}
+.filter-select{background:var(--navy3);border:1px solid var(--border2);border-radius:var(--radius2);color:var(--text2);font-family:var(--font);font-size:13px;padding:7px 10px;outline:none;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.section-title{font-size:13px;font-weight:500;color:var(--text1);}
+.role-switcher{display:flex;gap:8px;padding:16px 20px;border-bottom:1px solid var(--border);}
+.role-btn{flex:1;padding:7px;border-radius:var(--radius2);font-size:12px;text-align:center;cursor:pointer;border:1px solid var(--border2);color:var(--text3);background:transparent;transition:all .15s;font-family:var(--font);}
+.role-btn.active-admin{background:rgba(59,130,246,.15);color:var(--accent2);border-color:rgba(59,130,246,.3);}
+.role-btn.active-supplier{background:rgba(20,184,166,.15);color:var(--teal2);border-color:rgba(20,184,166,.3);}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy);}
+.login-card{width:380px;background:var(--navy2);border:1px solid var(--border2);border-radius:14px;padding:36px;}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius2);margin-bottom:16px;}
+.notice-info{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);}
+.notice-warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);}
+.notice-text{font-size:13px;color:var(--text2);}
+.notice-icon{width:16px;height:16px;flex-shrink:0;margin-top:1px;}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+.bar-fill{width:100%;border-radius:3px 3px 0 0;background:var(--accent);opacity:.7;transition:opacity .2s;}
+.bar-fill:hover{opacity:1;}
+.bar-fill.teal{background:var(--teal);}
+.bar-label{font-size:10px;color:var(--text3);}
+.upload-zone{border:1px dashed var(--border2);border-radius:var(--radius);padding:28px;text-align:center;color:var(--text3);font-size:13px;cursor:pointer;transition:all .15s;}
+.upload-zone:hover{border-color:var(--accent);color:var(--accent2);background:rgba(59,130,246,.04);}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--navy4);border-radius:4px;}
+</style>
+</head>
+<body>
+<!-- PASSWORD GATE -->
+<div id="pg-password" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f1623;">
+  <div style="width:360px;background:#1a2235;border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:36px;">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:24px;font-weight:300;color:#f0f4ff;letter-spacing:-0.01em">Supplier<span style="color:#60a5fa">Hub</span></div>
+      <div style="font-size:12px;color:#4d637f;margin-top:6px">供應商入口系統 · 展示版</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:11px;color:#4d637f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">展示密碼</div>
+      <input id="pw-input" type="password" placeholder="請輸入密碼"
+        style="width:100%;background:#232f45;border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#f0f4ff;font-size:14px;padding:10px 14px;outline:none;font-family:inherit;"
+        onkeydown="if(event.key==='Enter')checkPassword()">
+    </div>
+    <div id="pw-error" style="font-size:12px;color:#f87171;margin-bottom:10px;min-height:18px;text-align:center;"></div>
+    <button onclick="checkPassword()"
+      style="width:100%;background:#3b82f6;color:#fff;border:none;border-radius:6px;padding:10px;font-size:14px;font-family:inherit;cursor:pointer;transition:background .15s;"
+      onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='#3b82f6'">
+      進入展示
+    </button>
+    <div style="margin-top:20px;text-align:center;font-size:11px;color:#4d637f;">
+      此為系統展示用途，資料均為虛構範例
+    </div>
+  </div>
+</div>
+
+
+<!-- LOGIN -->
+<div id="pg-login" class="login-wrap" style="display:none">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:26px;font-weight:300;color:var(--text1)">Supplier<span style="color:var(--accent2)">Hub</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px">供應商入口管理系統</div>
+    </div>
+    <div class="form-grid" style="gap:12px;margin-bottom:16px">
+      <div class="form-group"><label>帳號</label><input type="text" value="admin@company.com"></div>
+      <div class="form-group"><label>密碼</label><input type="password" value="password"></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:8px" onclick="enterAs('admin')">以管理員登入</button>
+    <button class="btn btn-ghost" style="width:100%;justify-content:center;background:rgba(20,184,166,.1);border-color:rgba(20,184,166,.3);color:var(--teal2)" onclick="enterAs('supplier')">以供應商身份登入（示範）</button>
+    <div style="margin-top:16px;text-align:center;font-size:12px;color:var(--text3)">供應商帳號請聯絡採購部門取得</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="pg-app" class="shell" style="display:none">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">Supplier<span>Hub</span></div>
+      <div class="role-badge"><span class="role-dot" id="role-dot" style="background:var(--accent)"></span><span id="role-label">管理員</span></div>
+    </div>
+    <div class="role-switcher">
+      <button class="role-btn active-admin" id="btn-admin" onclick="switchRole('admin')">管理員</button>
+      <button class="role-btn" id="btn-supplier" onclick="switchRole('supplier')">供應商</button>
+    </div>
+    <nav class="nav" id="sidebar-nav"></nav>
+    <div class="sidebar-user">
+      <div class="avatar" id="user-avatar">管</div>
+      <div>
+        <div class="user-name" id="user-name">管理員帳號</div>
+        <div class="user-sub" id="user-sub">company.com</div>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="topbar-title">儀表板總覽</div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm" id="topbar-a2" style="display:none"></button>
+        <button class="btn btn-primary btn-sm" id="topbar-a1" style="display:none"></button>
+      </div>
+    </div>
+    <div class="content" id="main-content"></div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES=[
+  {code:'10',name:'電子零件'},{code:'11',name:'機械零件'},{code:'12',name:'包裝材料'},
+  {code:'13',name:'原物料'},{code:'14',name:'消費品'},{code:'15',name:'服飾配件'}
+];
+const SUPPLIERS=[
+  {id:'001',name:'台灣精密工業',tax:'12345678',status:'active',cats:['10','11'],contact:'林志明',phone:'02-2345-6789',email_order:'order@tw-precision.com',email_acc:'acc@tw-precision.com',email_purchase:'purchase@tw-precision.com',industry:'製造業'},
+  {id:'002',name:'優質包材有限公司',tax:'87654321',status:'active',cats:['12'],contact:'陳美玲',phone:'04-2234-5678',email_order:'order@yzbm.com.tw',email_acc:'acc@yzbm.com.tw',email_purchase:'purchase@yzbm.com.tw',industry:'包裝材料業'},
+  {id:'003',name:'原色原料行',tax:'11223344',status:'active',cats:['13','14'],contact:'王大明',phone:'07-3456-7890',email_order:'order@rawcolor.com',email_acc:'acc@rawcolor.com',email_purchase:'purchase@rawcolor.com',industry:'貿易業'},
+  {id:'004',name:'新潮服飾股份有限公司',tax:'55667788',status:'pending',cats:['15'],contact:'吳曉華',phone:'02-8765-4321',email_order:'order@trendy.tw',email_acc:'acc@trendy.tw',email_purchase:'purchase@trendy.tw',industry:'服飾業'},
+];
+const PRODUCTS=[
+  {sku:'10001001',name:'精密螺絲 M3×8',brand:'台灣精密',cat:'10',suppId:'001',status:'approved',price:2.5,lead:7,spec:'不鏽鋼，304材質'},
+  {sku:'10001002',name:'精密螺絲 M4×10',brand:'台灣精密',cat:'10',suppId:'001',status:'approved',price:3.2,lead:7,spec:'不鏽鋼，304材質'},
+  {sku:'11001001',name:'鋼製連接件 Type-A',brand:'台灣精密',cat:'11',suppId:'001',status:'review',price:48,lead:14,spec:'碳鋼，鍍鋅處理'},
+  {sku:'12002001',name:'牛皮紙箱 30×20×15',brand:'優質包材',cat:'12',suppId:'002',status:'approved',price:8.5,lead:5,spec:'五層瓦楞，承重20kg'},
+  {sku:'12002002',name:'氣泡袋 A4',brand:'優質包材',cat:'12',suppId:'002',status:'draft',price:1.2,lead:3,spec:'雙層氣泡，防靜電'},
+];
+const ORDERS=[
+  {id:'PO-20241201',suppId:'001',sku:'10001001',name:'精密螺絲 M3×8',qty:500,status:'shipped',logistic:'黑貓宅急便',trackNo:'123456789',created:'2024-12-01',cost:1250,freight:80},
+  {id:'PO-20241202',suppId:'001',sku:'10001002',name:'精密螺絲 M4×10',qty:200,status:'pending',logistic:'',trackNo:'',created:'2024-12-02',cost:640,freight:60},
+  {id:'PO-20241203',suppId:'002',sku:'12002001',name:'牛皮紙箱 30×20×15',qty:100,status:'processing',logistic:'',trackNo:'',created:'2024-12-03',cost:850,freight:120},
+  {id:'PO-20241204',suppId:'001',sku:'10001001',name:'精密螺絲 M3×8',qty:300,status:'cancelled',logistic:'',trackNo:'',created:'2024-12-04',cost:750,freight:0},
+  {id:'PO-20241205',suppId:'003',sku:'13003001',name:'ABS塑料顆粒',qty:50,status:'pending',logistic:'',trackNo:'',created:'2024-12-05',cost:3500,freight:200},
+];
+
+let currentRole='admin', currentPage='dashboard', currentSuppId='001';
+
+const adminNav=[
+  {s:'總覽'},{id:'dashboard',label:'儀表板',icon:'grid'},
+  {s:'管理'},{id:'suppliers',label:'供應商名單',icon:'users'},{id:'categories',label:'品類管理',icon:'tag'},{id:'products-admin',label:'商品審核',icon:'box',badge:'2',bt:'amber'},
+  {s:'訂單'},{id:'orders-admin',label:'訂單系統',icon:'list',badge:'5'},{id:'returns-admin',label:'回傳記錄',icon:'inbox'},
+  {s:'報表'},{id:'report-admin',label:'出貨統計',icon:'bar'},
+];
+const supplierNav=[
+  {s:'我的帳號'},{id:'profile',label:'基本資料',icon:'user'},
+  {s:'商品'},{id:'products-supplier',label:'商品提報',icon:'box'},
+  {s:'訂單'},{id:'orders-supplier',label:'應出貨訂單',icon:'list',badge:'2'},{id:'return-supplier',label:'退貨申請',icon:'undo'},
+  {s:'對帳'},{id:'report-supplier',label:'月結統計',icon:'bar'},
+];
+const ICONS={
+  grid:`<svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/></svg>`,
+  users:`<svg viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M1 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="12" cy="4" r="2" stroke="currentColor" stroke-width="1.2" opacity=".5"/><path d="M11 8c1.5.5 3 2 3 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".5"/></svg>`,
+  tag:`<svg viewBox="0 0 16 16" fill="none"><path d="M2 2h5l7 7-5 5-7-7V2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="5" cy="5" r="1" fill="currentColor"/></svg>`,
+  box:`<svg viewBox="0 0 16 16" fill="none"><path d="M2 5l6-3 6 3v6l-6 3-6-3V5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 2v12M2 5l6 3 6-3" stroke="currentColor" stroke-width="1.2"/></svg>`,
+  list:`<svg viewBox="0 0 16 16" fill="none"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+  inbox:`<svg viewBox="0 0 16 16" fill="none"><path d="M2 10h3l1.5 2h3L11 10h3V4H2v6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
+  bar:`<svg viewBox="0 0 16 16" fill="none"><rect x="1" y="8" width="3" height="7" rx="1" fill="currentColor" opacity=".5"/><rect x="6" y="5" width="3" height="10" rx="1" fill="currentColor"/><rect x="11" y="2" width="3" height="13" rx="1" fill="currentColor" opacity=".7"/></svg>`,
+  user:`<svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 14c0-3.31 2.69-6 6-6s6 2.69 6 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+  undo:`<svg viewBox="0 0 16 16" fill="none"><path d="M3 7H10a3 3 0 110 6H7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M3 7L6 4M3 7l3 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+const PAGE_TITLES={dashboard:'儀表板總覽',suppliers:'供應商名單',categories:'品類管理','products-admin':'商品審核','orders-admin':'訂單系統','returns-admin':'回傳記錄','report-admin':'出貨統計報表',profile:'供應商基本資料','products-supplier':'商品提報','orders-supplier':'應出貨訂單','return-supplier':'退貨申請','report-supplier':'月結統計報表'};
+const PAGE_ACTS={dashboard:[null,null],suppliers:['匯出名單','新增供應商'],categories:[null,'新增品類'],'products-admin':['匯出','篩選'],'orders-admin':['匯入訂單','單筆建立'],'returns-admin':['匯出記錄',null],'report-admin':['匯出 Excel','匯入借貨'],'profile':[null,'儲存變更'],'products-supplier':[null,'新增提報'],'orders-supplier':['下載出貨標籤',null],'return-supplier':[null,'提出申請'],'report-supplier':['下載對帳單',null]};
+
+function sb(s){const m={active:`<span class="badge badge-active">啟用</span>`,pending:`<span class="badge badge-pending">待審核</span>`,approved:`<span class="badge badge-shipped">已核准</span>`,review:`<span class="badge badge-review">審核中</span>`,draft:`<span class="badge badge-draft">草稿</span>`,shipped:`<span class="badge badge-shipped">已出貨</span>`,processing:`<span class="badge badge-review">備貨中</span>`,cancelled:`<span class="badge badge-cancelled">已取消</span>`};return m[s]||`<span class="badge badge-draft">${s}</span>`;}
+
+function renderNav(){
+  const items=currentRole==='admin'?adminNav:supplierNav;
+  document.getElementById('sidebar-nav').innerHTML=items.map(item=>{
+    if(item.s) return`<div class="nav-section">${item.s}</div>`;
+    const a=currentPage===item.id?' active':'';
+    const b=item.badge?`<span class="nav-badge${item.bt?' '+item.bt:''}">${item.badge}</span>`:'';
+    return`<div class="nav-item${a}" onclick="nav('${item.id}')"><span class="nav-icon">${ICONS[item.icon]}</span>${item.label}${b}</div>`;
+  }).join('');
+}
+
+function nav(id){
+  currentPage=id;
+  renderNav();
+  document.getElementById('topbar-title').textContent=PAGE_TITLES[id]||id;
+  const [a2,a1]=PAGE_ACTS[id]||[null,null];
+  const e2=document.getElementById('topbar-a2'),e1=document.getElementById('topbar-a1');
+  e2.textContent=a2||'';e2.style.display=a2?'':'none';
+  e1.textContent=a1||'';e1.style.display=a1?'':'none';
+  document.getElementById('main-content').innerHTML=(PAGES[id]||noPage)();
+}
+
+function noPage(){return`<div style="color:var(--text3);padding:40px;text-align:center">頁面建構中…</div>`;}
+
+function switchRole(role){
+  currentRole=role;
+  document.getElementById('btn-admin').className='role-btn'+(role==='admin'?' active-admin':'');
+  document.getElementById('btn-supplier').className='role-btn'+(role==='supplier'?' active-supplier':'');
+  document.getElementById('role-dot').style.background=role==='admin'?'var(--accent)':'var(--teal)';
+  document.getElementById('role-label').textContent=role==='admin'?'管理員':'供應商';
+  document.getElementById('user-avatar').textContent=role==='admin'?'管':'廠';
+  document.getElementById('user-name').textContent=role==='admin'?'管理員帳號':'台灣精密工業';
+  document.getElementById('user-sub').textContent=role==='admin'?'company.com':'S-001';
+  nav(role==='admin'?'dashboard':'orders-supplier');
+}
+
+function enterAs(role){
+  document.getElementById('pg-login').style.display='none';
+  document.getElementById('pg-app').style.display='flex';
+  switchRole(role);
+}
+
+function updateSku(){
+  const cat=document.getElementById('cat-sel')?.value;
+  const out=document.getElementById('sku-out');
+  if(!out)return;
+  if(!cat){out.value='';return;}
+  const n=PRODUCTS.filter(p=>p.cat===cat&&p.suppId===currentSuppId).length;
+  out.value=cat+currentSuppId+String(n+1).padStart(3,'0');
+}
+
+// ═══ PAGE RENDERS ═══
+const PAGES={
+
+dashboard:()=>`
+<div class="stats-grid stats-4">
+  <div class="stat-card"><div class="stat-label">本月訂單</div><div class="stat-value">86</div><div class="stat-sub up">↑ 14% 較上月</div></div>
+  <div class="stat-card"><div class="stat-label">供應商數</div><div class="stat-value">12</div><div class="stat-sub muted">啟用中 10 家</div></div>
+  <div class="stat-card"><div class="stat-label">待審商品</div><div class="stat-value" style="color:var(--amber)">2</div><div class="stat-sub muted">需要處理</div></div>
+  <div class="stat-card"><div class="stat-label">本月出貨金額</div><div class="stat-value">$482K</div><div class="stat-sub up">↑ 8%</div></div>
+</div>
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px">
+  <div class="card">
+    <div class="card-head"><div class="card-title">最新訂單</div><button class="btn btn-ghost btn-sm" onclick="nav('orders-admin')">查看全部 →</button></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>訂單編號</th><th>供應商</th><th>品名</th><th>數量</th><th>狀態</th><th>商品成本</th><th>運費</th></tr></thead>
+      <tbody>${ORDERS.slice(0,4).map(o=>`<tr><td class="mono">${o.id}</td><td class="td-primary" style="font-size:12px">${SUPPLIERS.find(s=>s.id===o.suppId)?.name||''}</td><td>${o.name}</td><td>${o.qty}</td><td>${sb(o.status)}</td><td>$${o.cost.toLocaleString()}</td><td>${o.freight?'$'+o.freight:'—'}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="card-title">月度出貨量</div></div>
+    <div class="card-body">
+      <div class="bar-chart">
+        ${[['9月',55],['10月',68],['11月',74],['12月',86]].map(([m,v])=>`<div class="bar-col"><div class="bar-fill teal" style="height:${Math.round(v*.8)}px"></div><div class="bar-label">${m}</div></div>`).join('')}
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text3)">12月 出貨 86 筆，較上月 +14%</div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-head"><div class="card-title">待處理事項</div></div>
+  <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap">
+    <div class="notice notice-warn" style="flex:1;min-width:220px;margin-bottom:0">
+      <svg class="notice-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#f59e0b" stroke-width="1.2"/><path d="M8 5v4M8 11v.5" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div><div style="color:var(--amber);font-weight:500;font-size:13px">2 件商品提案待審核</div><div class="notice-text" style="margin-top:2px">優質包材 1 件、台灣精密 1 件</div></div>
+    </div>
+    <div class="notice notice-info" style="flex:1;min-width:220px;margin-bottom:0">
+      <svg class="notice-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#3b82f6" stroke-width="1.2"/><path d="M8 5v4M8 11v.5" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div><div style="color:var(--accent2);font-weight:500;font-size:13px">5 筆訂單待派送通知</div><div class="notice-text" style="margin-top:2px">尚未發送至供應商後台</div></div>
+    </div>
+  </div>
+</div>`,
+
+suppliers:()=>`
+<div class="search-row">
+  <input class="search-input" placeholder="搜尋供應商名稱、統編、編號…">
+  <select class="filter-select"><option>全部狀態</option><option>啟用中</option><option>待審核</option></select>
+  <select class="filter-select"><option>全部品類</option>${CATEGORIES.map(c=>`<option>${c.code} ${c.name}</option>`).join('')}</select>
+</div>
+<div class="card" style="margin-bottom:20px">
+  <div class="table-wrap"><table>
+    <thead><tr><th>供應商編號</th><th>名稱</th><th>統編</th><th>聯絡人</th><th>電話</th><th>授權品類</th><th>狀態</th><th>操作</th></tr></thead>
+    <tbody>${SUPPLIERS.map(s=>`<tr>
+      <td class="mono">S-${s.id}</td><td class="td-primary">${s.name}</td><td class="mono" style="color:var(--text2)">${s.tax}</td>
+      <td>${s.contact}</td><td style="font-size:12px">${s.phone}</td>
+      <td>${s.cats.map(c=>`<span class="badge badge-draft" style="margin-right:3px">${c}</span>`).join('')}</td>
+      <td>${sb(s.status)}</td>
+      <td style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm">編輯</button><button class="btn btn-teal btn-sm">品類設定</button></td>
+    </tr>`).join('')}</tbody>
+  </table></div>
+</div>
+<div class="section-header"><div class="section-title">新增供應商</div></div>
+<div class="card"><div class="card-body">
+  <div class="form-grid form-3col">
+    <div class="form-group"><label>供應商名稱</label><input placeholder="公司全名"></div>
+    <div class="form-group"><label>統一編號</label><input placeholder="8碼數字"></div>
+    <div class="form-group"><label>供應商編號（自動）</label><input readonly value="S-005"></div>
+    <div class="form-group"><label>聯絡人</label><input placeholder="負責人姓名"></div>
+    <div class="form-group"><label>電話</label><input placeholder="公司電話"></div>
+    <div class="form-group"><label>行業別</label><input placeholder="如：製造業"></div>
+    <div class="form-group"><label>出貨 Email</label><input type="email" placeholder="order@..."></div>
+    <div class="form-group"><label>會計 Email</label><input type="email" placeholder="acc@..."></div>
+    <div class="form-group"><label>採購 Email</label><input type="email" placeholder="purchase@..."></div>
+  </div>
+  <div style="margin-top:14px">
+    <div class="form-group"><label>授權品類（可多選）</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        ${CATEGORIES.map(c=>`<label style="display:flex;align-items:center;gap:5px;font-size:13px;color:var(--text2);cursor:pointer"><input type="checkbox" style="accent-color:var(--accent)"> ${c.code} ${c.name}</label>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px">
+    <button class="btn btn-ghost">取消</button>
+    <button class="btn btn-primary">建立供應商</button>
+  </div>
+</div></div>`,
+
+categories:()=>`
+<div class="notice notice-info">
+  <svg class="notice-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#3b82f6" stroke-width="1.2"/><path d="M8 5v4M8 11v.5" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <div class="notice-text">品類代碼建立後用於自動產生料號，格式為：品類(2碼) + 供應商(3碼) + 流水(3碼)。品類代碼從 10 開始，請謹慎設定。</div>
+</div>
+<div class="card" style="margin-bottom:16px"><div class="table-wrap"><table>
+  <thead><tr><th>品類代碼</th><th>品類名稱</th><th>料號範例</th><th>已授權供應商</th><th>商品數</th><th>操作</th></tr></thead>
+  <tbody>${CATEGORIES.map(c=>{
+    const ss=SUPPLIERS.filter(s=>s.cats.includes(c.code));
+    const ps=PRODUCTS.filter(p=>p.cat===c.code);
+    return`<tr>
+      <td class="mono" style="font-size:20px;color:var(--accent2)">${c.code}</td>
+      <td class="td-primary">${c.name}</td>
+      <td class="mono" style="color:var(--text3)">${c.code}001001</td>
+      <td>${ss.map(s=>`<span style="font-size:12px;margin-right:6px;color:var(--text2)">S-${s.id}</span>`).join('')||'<span class="muted" style="font-size:12px">尚未指派</span>'}</td>
+      <td>${ps.length}</td>
+      <td><button class="btn btn-ghost btn-sm">編輯</button></td>
+    </tr>`;
+  }).join('')}</tbody>
+</table></div></div>
+<div class="card"><div class="card-head"><div class="card-title">新增品類</div></div><div class="card-body">
+  <div class="form-grid form-3col">
+    <div class="form-group"><label>品類代碼（2碼，從10起）</label><input placeholder="如：16" maxlength="2"></div>
+    <div class="form-group"><label>品類名稱</label><input placeholder="如：家電用品"></div>
+    <div class="form-group" style="justify-content:flex-end;padding-top:18px"><button class="btn btn-primary">新增品類</button></div>
+  </div>
+</div></div>`,
+
+'products-admin':()=>`
+<div class="search-row">
+  <input class="search-input" placeholder="搜尋料號、品名、供應商…">
+  <select class="filter-select"><option>全部狀態</option><option>審核中</option><option>已核准</option><option>草稿</option></select>
+  <select class="filter-select"><option>全部品類</option>${CATEGORIES.map(c=>`<option>${c.code} ${c.name}</option>`).join('')}</select>
+  <select class="filter-select"><option>全部供應商</option>${SUPPLIERS.map(s=>`<option>S-${s.id} ${s.name}</option>`).join('')}</select>
+</div>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>料號</th><th>品名</th><th>品牌</th><th>供應商</th><th>品類</th><th>進貨價</th><th>交期</th><th>規格</th><th>狀態</th><th>操作</th></tr></thead>
+  <tbody>${PRODUCTS.map(p=>{
+    const s=SUPPLIERS.find(x=>x.id===p.suppId);
+    const cat=CATEGORIES.find(c=>c.code===p.cat);
+    return`<tr>
+      <td class="mono">${p.sku}</td><td class="td-primary">${p.name}</td><td>${p.brand}</td>
+      <td style="font-size:12px">${s?.name||''}</td>
+      <td><span class="badge badge-draft">${p.cat} ${cat?.name||''}</span></td>
+      <td>$${p.price}</td><td>${p.lead} 天</td>
+      <td style="font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.spec}</td>
+      <td>${sb(p.status)}</td>
+      <td style="display:flex;gap:4px">
+        ${p.status==='review'?`<button class="btn btn-teal btn-sm">核准</button><button class="btn btn-danger btn-sm">退回</button>`:`<button class="btn btn-ghost btn-sm">檢視</button>`}
+      </td>
+    </tr>`;
+  }).join('')}</tbody>
+</table></div></div>`,
+
+'orders-admin':()=>`
+<div class="notice notice-info">
+  <svg class="notice-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#3b82f6" stroke-width="1.2"/><path d="M8 5v4M8 11v.5" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <div class="notice-text">訂單建立後自動通知對應供應商後台。取消或退貨由公司端操作，系統同步至供應商端。</div>
+</div>
+<div class="upload-zone" style="display:flex;align-items:center;gap:14px;padding:16px;text-align:left;margin-bottom:16px">
+  <svg width="22" height="22" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 5l3-3 3 3" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h12" stroke="#3b82f6" stroke-width="1.2" stroke-linecap="round"/></svg>
+  <div><div style="color:var(--accent2);font-size:13px">拖曳或點擊匯入 Excel 訂單</div><div style="font-size:11px;color:var(--text3);margin-top:2px">支援 .xlsx，系統依料號自動對應供應商，並發送通知</div></div>
+</div>
+<div class="search-row">
+  <input class="search-input" placeholder="搜尋訂單編號、料號、供應商…">
+  <select class="filter-select"><option>全部狀態</option><option>待確認</option><option>備貨中</option><option>已出貨</option><option>已取消</option></select>
+  <select class="filter-select"><option>全部供應商</option>${SUPPLIERS.map(s=>`<option>S-${s.id} ${s.name}</option>`).join('')}</select>
+</div>
+<div class="card" style="margin-bottom:20px"><div class="table-wrap"><table>
+  <thead><tr><th>訂單編號</th><th>供應商</th><th>料號</th><th>品名</th><th>數量</th><th>商品成本</th><th>運費</th><th>建立日期</th><th>狀態</th><th>操作</th></tr></thead>
+  <tbody>${ORDERS.map(o=>{
+    const s=SUPPLIERS.find(x=>x.id===o.suppId);
+    return`<tr>
+      <td class="mono">${o.id}</td>
+      <td class="td-primary" style="font-size:12px">${s?.name||''}</td>
+      <td class="mono">${o.sku}</td><td>${o.name}</td><td>${o.qty}</td>
+      <td>$${o.cost.toLocaleString()}</td>
+      <td>${o.freight?'$'+o.freight:'—'}</td>
+      <td style="font-size:12px">${o.created}</td>
+      <td>${sb(o.status)}</td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-ghost btn-sm">詳情</button>
+        ${o.status!=='cancelled'&&o.status!=='shipped'?`<button class="btn btn-danger btn-sm">取消</button>`:''}
+      </td>
+    </tr>`;
+  }).join('')}</tbody>
+</table></div></div>
+<div class="section-header"><div class="section-title">單筆建立訂單</div></div>
+<div class="card"><div class="card-body">
+  <div class="form-grid form-3col">
+    <div class="form-group"><label>供應商</label><select>${SUPPLIERS.map(s=>`<option>S-${s.id} ${s.name}</option>`).join('')}</select></div>
+    <div class="form-group"><label>料號</label><input placeholder="輸入料號，自動帶入品名"></div>
+    <div class="form-group"><label>品名（自動）</label><input readonly placeholder="選擇料號後自動填入"></div>
+    <div class="form-group"><label>數量</label><input type="number" placeholder="0"></div>
+    <div class="form-group"><label>商品成本（未稅）</label><input type="number" placeholder="0.00"></div>
+    <div class="form-group"><label>運費</label><input type="number" placeholder="0" style="border-color:rgba(20,184,166,.3)"><div style="font-size:11px;color:var(--teal2);margin-top:3px">由公司匯入，供應商先墊付，月底結算</div></div>
+    <div class="form-group"><label>備註</label><input placeholder="選填"></div>
+  </div>
+  <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">
+    <button class="btn btn-ghost">重設</button>
+    <button class="btn btn-primary">建立並發送通知</button>
+  </div>
+</div></div>`,
+
+'returns-admin':()=>`
+<div class="search-row">
+  <input class="search-input" placeholder="搜尋訂單編號、供應商…">
+  <select class="filter-select"><option>全部類型</option><option>一般出貨</option><option>退貨</option></select>
+  <input type="date" class="filter-select" style="width:160px">
+</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="card-head"><div class="card-title">供應商出貨回傳記錄</div><button class="btn btn-ghost btn-sm">匯出 Excel</button></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>訂單編號</th><th>供應商</th><th>料號</th><th>數量</th><th>物流商</th><th>物流單號</th><th>回傳時間</th><th>狀態</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">PO-20241201</td><td class="td-primary">台灣精密工業</td><td class="mono">10001001</td><td>500</td><td>黑貓宅急便</td><td class="mono">123456789</td><td style="font-size:12px">2024-12-05 14:32</td><td><span class="badge badge-shipped">已確認</span></td></tr>
+      <tr><td class="mono">PO-20241207</td><td class="td-primary">優質包材有限公司</td><td class="mono">12002001</td><td>100</td><td>新竹物流</td><td class="mono">XY9876543</td><td style="font-size:12px">2024-12-06 09:15</td><td><span class="badge badge-review">待確認</span></td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <div class="card-head"><div class="card-title">匯入整批出貨記錄（借貨模式）</div><span style="font-size:12px;color:var(--text3)">不通知供應商出貨</span></div>
+  <div class="card-body">
+    <div class="notice notice-warn">
+      <svg class="notice-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#f59e0b" stroke-width="1.2"/><path d="M8 5v4M8 11v.5" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div class="notice-text">借貨模式：商品已先進倉由電商平台出貨，月底依實際出倉量結算。匯入後僅記錄，不發送通知至供應商。</div>
+    </div>
+    <div class="upload-zone">拖曳或點擊上傳出貨明細 Excel（.xlsx）</div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:12px;color:var(--text3)">結算月份</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select class="filter-select"><option>2024 年 12 月</option><option>2024 年 11 月</option></select>
+        <button class="btn btn-primary">匯入並結算</button>
+      </div>
+    </div>
+  </div>
+</div>`,
+
+'report-admin':()=>`
+<div class="stats-grid stats-4">
+  <div class="stat-card"><div class="stat-label">12月 出貨筆數</div><div class="stat-value">86</div><div class="stat-sub up">↑ 14%</div></div>
+  <div class="stat-card"><div class="stat-label">出貨總金額</div><div class="stat-value">$482K</div><div class="stat-sub up">↑ 8%</div></div>
+  <div class="stat-card"><div class="stat-label">供應商數</div><div class="stat-value">4</div><div class="stat-sub muted">已出貨</div></div>
+  <div class="stat-card"><div class="stat-label">品項種類</div><div class="stat-value">12</div><div class="stat-sub muted">本月出貨</div></div>
+</div>
+<div style="display:flex;gap:10px;margin-bottom:16px;align-items:center">
+  <select class="filter-select"><option>2024 年 12 月</option><option>2024 年 11 月</option></select>
+  <select class="filter-select"><option>全部供應商</option>${SUPPLIERS.map(s=>`<option>${s.name}</option>`).join('')}</select>
+  <select class="filter-select"><option>全部品類</option>${CATEGORIES.map(c=>`<option>${c.name}</option>`).join('')}</select>
+  <select class="filter-select"><option>全部類型</option><option>一般出貨</option><option>借貨結算</option></select>
+</div>
+<div class="card">
+  <div class="card-head"><div class="card-title">出貨明細</div><button class="btn btn-ghost btn-sm">匯出 Excel</button></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>料號</th><th>品名</th><th>供應商</th><th>出貨數量</th><th>單價</th><th>商品小計</th><th>運費</th><th>出貨日期</th><th>類型</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">10001001</td><td class="td-primary">精密螺絲 M3×8</td><td style="font-size:12px">台灣精密工業</td><td>500</td><td>$2.50</td><td>$1,250</td><td style="color:var(--teal2)">$80</td><td style="font-size:12px">2024-12-05</td><td><span class="badge badge-active">一般出貨</span></td></tr>
+      <tr><td class="mono">12002001</td><td class="td-primary">牛皮紙箱 30×20×15</td><td style="font-size:12px">優質包材</td><td>100</td><td>$8.50</td><td>$850</td><td style="color:var(--teal2)">$120</td><td style="font-size:12px">2024-12-06</td><td><span class="badge badge-active">一般出貨</span></td></tr>
+      <tr><td class="mono">14003001</td><td class="td-primary">消費品 A</td><td style="font-size:12px">原色原料行</td><td>200</td><td>$15.00</td><td>$3,000</td><td>—</td><td style="font-size:12px">2024-12-10</td><td><span class="badge badge-draft">借貨結算</span></td></tr>
+    </tbody>
+  </table></div>
+  <div style="padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:20px;font-size:13px">
+    <span style="color:var(--text3)">商品成本：$5,100</span>
+    <span style="color:var(--teal2)">代墊運費：$200</span>
+    <span style="font-weight:500;color:var(--text1)">本月應付合計：$5,300</span>
+  </div>
+</div>`,
+
+profile:()=>{
+  const s=SUPPLIERS.find(x=>x.id===currentSuppId);
+  return`
+<div class="card" style="margin-bottom:16px">
+  <div class="card-head"><div class="card-title">供應商基本資料</div><span class="mono" style="font-size:12px;color:var(--text3)">S-${s.id}</span></div>
+  <div class="card-body">
+    <div class="form-grid form-3col">
+      <div class="form-group"><label>供應商名稱</label><input value="${s.name}"></div>
+      <div class="form-group"><label>統一編號</label><input value="${s.tax}"></div>
+      <div class="form-group"><label>供應商編號（唯讀）</label><input readonly value="S-${s.id}"></div>
+      <div class="form-group"><label>聯絡人</label><input value="${s.contact}"></div>
+      <div class="form-group"><label>電話</label><input value="${s.phone}"></div>
+      <div class="form-group"><label>行業別</label><input value="${s.industry}"></div>
+      <div class="form-group"><label>出貨 Email</label><input type="email" value="${s.email_order}"></div>
+      <div class="form-group"><label>會計 Email</label><input type="email" value="${s.email_acc}"></div>
+      <div class="form-group"><label>採購 Email</label><input type="email" value="${s.email_purchase}"></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-head"><div class="card-title">授權品類</div><span style="font-size:12px;color:var(--text3)">由公司端設定，如有異議請聯絡採購</span></div>
+  <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap">
+    ${s.cats.map(c=>{const cat=CATEGORIES.find(x=>x.code===c);return`<div style="background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:12px 18px"><div class="mono" style="font-size:22px;color:var(--accent2)">${c}</div><div style="font-size:12px;color:var(--text2);margin-top:3px">${cat?.name||''}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">料號前綴</div></div>`;}).join('')}
+  </div>
+</div>`;
+},
+
+'products-supplier':()=>{
+  const myProds=PRODUCTS.filter(p=>p.suppId===currentSuppId);
+  const myCats=SUPPLIERS.find(s=>s.id===currentSuppId)?.cats||[];
+  return`
+<div class="card" style="margin-bottom:16px">
+  <div class="card-head"><div class="card-title">我的商品列表</div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>料號（自動）</th><th>品名</th><th>品牌</th><th>品類</th><th>進貨價</th><th>交期</th><th>規格</th><th>狀態</th><th>操作</th></tr></thead>
+    <tbody>${myProds.map(p=>{const cat=CATEGORIES.find(c=>c.code===p.cat);return`<tr>
+      <td class="mono">${p.sku}</td><td class="td-primary">${p.name}</td><td>${p.brand}</td>
+      <td><span class="badge badge-draft">${p.cat} ${cat?.name||''}</span></td>
+      <td>$${p.price}</td><td>${p.lead} 天</td>
+      <td style="font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.spec}</td>
+      <td>${sb(p.status)}</td><td><button class="btn btn-ghost btn-sm">編輯</button></td>
+    </tr>`;}).join('')}</tbody>
+  </table></div>
+</div>
+<div class="section-header"><div class="section-title">新增商品提報</div></div>
+<div class="card"><div class="card-body">
+  <div class="notice notice-info" style="margin-bottom:16px">
+    <svg class="notice-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#3b82f6" stroke-width="1.2"/><path d="M8 5v4M8 11v.5" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <div class="notice-text">料號由系統自動產生，格式：品類代碼 + 供應商編號 + 流水號。請選擇品類後自動帶出。</div>
+  </div>
+  <div class="form-grid form-3col">
+    <div class="form-group"><label>品類（授權範圍）</label>
+      <select id="cat-sel" onchange="updateSku()">
+        <option value="">請選擇品類</option>
+        ${myCats.map(c=>{const cat=CATEGORIES.find(x=>x.code===c);return`<option value="${c}">${c} ${cat?.name||''}</option>`;}).join('')}
+      </select>
+    </div>
+    <div class="form-group"><label>品牌</label><input id="brand-inp" placeholder="品牌名稱"></div>
+    <div class="form-group"><label>料號（系統自動產生）</label><input readonly id="sku-out" placeholder="選擇品類後自動帶出"></div>
+    <div class="form-group"><label>品名</label><input placeholder="完整商品名稱"></div>
+    <div class="form-group"><label>進貨價格（未稅）</label><input type="number" placeholder="0.00"></div>
+    <div class="form-group"><label>出貨交期（天）</label><input type="number" placeholder="7"></div>
+    <div class="form-group" style="grid-column:1/-1"><label>規格 / 特色說明</label><textarea placeholder="請描述商品材質、尺寸、特色等…"></textarea></div>
+    <div class="form-group" style="grid-column:1/-1"><label>商品相片</label><div class="upload-zone">點擊上傳商品圖片（JPG / PNG，最多 5 張）</div></div>
+  </div>
+  <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px">
+    <button class="btn btn-ghost">存為草稿</button>
+    <button class="btn btn-primary">提交審核</button>
+  </div>
+</div></div>`;
+},
+
+'orders-supplier':()=>{
+  const myOrders=ORDERS.filter(o=>o.suppId===currentSuppId);
+  return`
+<div class="stats-grid stats-3">
+  <div class="stat-card"><div class="stat-label">待出貨</div><div class="stat-value" style="color:var(--amber)">${myOrders.filter(o=>o.status==='pending').length}</div><div class="stat-sub muted">需要處理</div></div>
+  <div class="stat-card"><div class="stat-label">備貨中</div><div class="stat-value">${myOrders.filter(o=>o.status==='processing').length}</div><div class="stat-sub muted">準備中</div></div>
+  <div class="stat-card"><div class="stat-label">本月已出貨</div><div class="stat-value" style="color:var(--teal2)">${myOrders.filter(o=>o.status==='shipped').length}</div><div class="stat-sub up">已回傳物流單號</div></div>
+</div>
+<div class="search-row">
+  <input class="search-input" placeholder="搜尋訂單編號、料號…">
+  <select class="filter-select"><option>全部狀態</option><option>待出貨</option><option>備貨中</option><option>已出貨</option><option>已取消</option></select>
+</div>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>訂單編號</th><th>料號</th><th>品名</th><th>數量</th><th>出貨標籤</th><th>物流商</th><th>物流單號</th><th>狀態</th><th>操作</th></tr></thead>
+  <tbody>${myOrders.map(o=>`<tr>
+    <td class="mono">${o.id}</td>
+    <td class="mono">${o.sku}</td>
+    <td class="td-primary">${o.name}</td>
+    <td>${o.qty}</td>
+    <td>${o.status!=='cancelled'?`<button class="btn btn-ghost btn-sm">↓ 下載</button>`:'—'}</td>
+    <td>${o.logistic?o.logistic:`<input style="background:var(--navy3);border:1px solid var(--border2);border-radius:4px;color:var(--text1);font-size:12px;padding:3px 7px;width:90px" placeholder="物流商">`}</td>
+    <td>${o.trackNo?`<span class="mono" style="font-size:12px">${o.trackNo}</span>`:`<input style="background:var(--navy3);border:1px solid var(--border2);border-radius:4px;color:var(--text1);font-size:12px;padding:3px 7px;width:120px" placeholder="物流單號">`}</td>
+    <td>${sb(o.status)}</td>
+    <td>${o.status==='pending'||o.status==='processing'?`<button class="btn btn-teal btn-sm">確認出貨</button>`:o.status==='shipped'?'<span class="muted" style="font-size:12px">已完成</span>':'—'}</td>
+  </tr>`).join('')}</tbody>
+</table></div></div>`;
+},
+
+'return-supplier':()=>`
+<div class="notice notice-info">
+  <svg class="notice-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#3b82f6" stroke-width="1.2"/><path d="M8 5v4M8 11v.5" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/></svg>
+  <div class="notice-text">退貨由公司端發動通知。收到退貨通知後，請確認退貨資訊、填寫退貨物流單，完成核銷。退貨金額將在月結時扣除。</div>
+</div>
+<div class="card">
+  <div class="card-head"><div class="card-title">退貨通知</div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>訂單編號</th><th>料號</th><th>品名</th><th>退貨數量</th><th>退貨原因</th><th>退貨物流單號</th><th>狀態</th><th>操作</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">PO-20241201</td><td class="mono">10001001</td><td class="td-primary">精密螺絲 M3×8</td><td>20</td><td>商品瑕疵</td>
+        <td><input style="background:var(--navy3);border:1px solid var(--border2);border-radius:4px;color:var(--text1);font-size:12px;padding:3px 7px;width:140px" placeholder="填入退貨單號"></td>
+        <td><span class="badge badge-pending">待核銷</span></td>
+        <td><button class="btn btn-teal btn-sm">完成核銷</button></td>
+      </tr>
+    </tbody>
+  </table></div>
+</div>`,
+
+'report-supplier':()=>`
+<div style="display:flex;gap:10px;margin-bottom:16px;align-items:center">
+  <select class="filter-select"><option>2024 年 12 月</option><option>2024 年 11 月</option><option>2024 年 10 月</option></select>
+  <button class="btn btn-ghost btn-sm">下載對帳單 PDF</button>
+</div>
+<div class="stats-grid stats-3">
+  <div class="stat-card"><div class="stat-label">出貨筆數</div><div class="stat-value">8</div><div class="stat-sub muted">12月</div></div>
+  <div class="stat-card"><div class="stat-label">出貨成本（未稅）</div><div class="stat-value">$28,400</div><div class="stat-sub muted">發票依據</div></div>
+  <div class="stat-card"><div class="stat-label">退貨扣除</div><div class="stat-value" style="color:var(--red)">-$500</div><div class="stat-sub muted">已核銷</div></div>
+</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="card-head"><div class="card-title">出貨明細（2024 年 12 月）</div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>料號</th><th>品名</th><th>出貨數量</th><th>單價（未稅）</th><th>商品小計</th><th>運費</th><th>出貨日期</th><th>訂單編號</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">10001001</td><td class="td-primary">精密螺絲 M3×8</td><td>500</td><td>$2.50</td><td>$1,250</td><td style="color:var(--teal2)">$80</td><td style="font-size:12px">2024-12-05</td><td class="mono">PO-20241201</td></tr>
+      <tr><td class="mono">10001002</td><td class="td-primary">精密螺絲 M4×10</td><td>200</td><td>$3.20</td><td>$640</td><td style="color:var(--teal2)">$60</td><td style="font-size:12px">2024-12-08</td><td class="mono">PO-20241202</td></tr>
+      <tr style="background:rgba(239,68,68,0.05)"><td class="mono">10001001</td><td class="td-primary" style="color:#fca5a5">精密螺絲 M3×8（退貨扣除）</td><td style="color:#fca5a5">-20</td><td>$2.50</td><td style="color:#fca5a5">-$50</td><td>—</td><td style="font-size:12px">2024-12-12</td><td class="mono">PO-20241201</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <div class="card-head"><div class="card-title">借貨結算（電商平台倉，月底匯入）</div><span style="font-size:12px;color:var(--text3)">由公司端匯入</span></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>料號</th><th>品名</th><th>出倉數量</th><th>單價</th><th>小計</th><th>倉庫</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">10001001</td><td class="td-primary">精密螺絲 M3×8</td><td>1,200</td><td>$2.50</td><td>$3,000</td><td style="font-size:12px">蝦皮倉北部</td></tr>
+    </tbody>
+  </table></div>
+  <div style="padding:14px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:24px;font-size:13px">
+    <span style="color:var(--text3)">商品成本：$1,840</span>
+    <span style="color:var(--teal2)">代墊運費：$140</span>
+    <span style="color:var(--text3)">借貨結算：$3,000</span>
+    <span style="color:#fca5a5">退貨：-$50</span>
+    <span style="font-weight:500;color:var(--text1)">本月應開發票：$4,930</span>
+  </div>
+</div>`,
+
+};
+
+document.getElementById('pg-app').style.display='none';
+</script>
+
+<script>
+function checkPassword() {
+  const input = document.getElementById('pw-input').value;
+  const error = document.getElementById('pw-error');
+  if (input === '45034997') {
+    document.getElementById('pg-password').style.display = 'none';
+    document.getElementById('pg-login').style.display = 'flex';
+    error.textContent = '';
+  } else {
+    error.textContent = '密碼錯誤，請再試一次';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+</script>
+
+</body>
+</html>
